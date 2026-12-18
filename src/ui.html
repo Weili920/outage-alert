@@ -1,0 +1,427 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="color-scheme" content="dark">
+<title>Outage Alert</title>
+<style>
+  :root {
+    --bg: #0e1116;           /* = main.cpp kBg */
+    --card: #1a1f27;
+    --card2: #212731;
+    --line: #29303b;
+    --ink: #e8ecf2;
+    --muted: #8b93a1;
+    --accent: #4a9ee8;
+    --water: #7cc4ff;
+    --power: #ffc83d;
+    --bad: #ff6b6b;
+    --ok: #3fcf8e;
+  }
+  * { box-sizing: border-box; }
+  html, body { height: 100%; }
+  body { margin: 0; display: flex; flex-direction: column; background: var(--bg); color: var(--ink); cursor: default;
+         -webkit-user-select: none; user-select: none;
+         font: 14px/1.5 "Segoe UI Variable Text", "Segoe UI", "Microsoft JhengHei UI", "Microsoft JhengHei", sans-serif; }
+  body.loading { visibility: hidden; }
+  button, input, select { font: inherit; color: inherit; }
+  [hidden] { display: none !important; }
+  :focus-visible { outline: 2px solid var(--accent); outline-offset: 2px; }
+  select, input[type=text] { padding: 4px 8px; border-radius: 8px; border: 1px solid var(--line); background: #14181e; }
+  select { cursor: pointer; }
+  select option { background: var(--card); }
+  input[type=text] { -webkit-user-select: text; user-select: text; }
+  input[type=text]:focus { border-color: var(--accent); outline: none; }
+  .btn { padding: 4px 12px; border-radius: 8px; border: 1px solid var(--line); background: var(--card2); cursor: pointer; white-space: nowrap; }
+  .btn:hover:not(:disabled) { border-color: #3a4250; background: #29303b; }
+  .btn:disabled { opacity: .4; cursor: default; }
+  .muted { color: var(--muted); }
+
+  header { display: flex; align-items: center; gap: 10px; padding: 12px 18px 10px; flex-wrap: wrap; }
+  header h1 { margin: 0 6px 0 0; font-size: 16px; font-weight: 650; white-space: nowrap; }
+  #keywords { width: 220px; }
+  header .grow { flex: 1; }
+
+  main { flex: 1; min-height: 0; padding: 0 18px 10px; display: grid; grid-template-columns: minmax(0, 1fr) 300px; gap: 12px; }
+  .card { padding: 12px 16px 14px; border-radius: 12px; background: var(--card); border: 1px solid var(--line); }
+  .card h3 { display: flex; align-items: center; gap: 8px; margin: 0 0 10px; font-size: 14px; font-weight: 650; }
+  .card h3 small { font-weight: 400; color: var(--muted); }
+  .card h3 .grow { flex: 1; }
+  #listCard { min-height: 0; display: flex; flex-direction: column; }
+  #list { flex: 1; min-height: 0; overflow: auto; margin: 0 -8px; padding: 0 8px; }
+  .day { margin: 10px 0 4px; font-size: 12px; font-weight: 650; color: var(--muted); }
+  .day:first-child { margin-top: 0; }
+  .item { display: flex; gap: 12px; padding: 10px 12px; margin-bottom: 6px; border-radius: 10px; background: var(--card2); border-left: 4px solid var(--kc); }
+  .item.w { --kc: var(--water); } .item.p { --kc: var(--power); }
+  .item.off { opacity: .55; }
+  .item.other { border-left-style: dashed; }
+  .item .ico { font: 22px/1.3 "Segoe UI Emoji", sans-serif; }
+  .item .body { flex: 1; min-width: 0; }
+  .item .top { display: flex; align-items: baseline; gap: 8px; flex-wrap: wrap; }
+  .item .when { font-weight: 650; font-variant-numeric: tabular-nums; }
+  .tag { padding: 0 7px; border-radius: 8px; font-size: 11px; line-height: 18px; background: #2b3442; color: var(--muted); }
+  .tag.now { background: #4d1f24; color: #ffb3b3; }
+  .tag.here { background: #17304a; color: #bfe0ff; }
+  .item .area { margin-top: 2px; font-size: 13px; white-space: pre-line; overflow: hidden; display: -webkit-box; -webkit-line-clamp: 3; -webkit-box-orient: vertical; cursor: pointer; }
+  .item .area.open { display: block; }
+  .item .why { margin-top: 2px; font-size: 12px; color: var(--muted); }
+  .item .link { flex: none; align-self: flex-start; }
+  #empty { padding: 24px 8px; text-align: center; color: var(--muted); }
+
+  .side { min-height: 0; overflow: auto; display: flex; flex-direction: column; gap: 12px; }
+  .opt { display: flex; gap: 10px; align-items: center; padding: 4px 0; }
+  label.opt { cursor: pointer; }
+  .opt > span { flex: 1; }
+  .note { margin: 6px 0 0; font-size: 12px; color: var(--muted); }
+  .src { display: flex; gap: 8px; font-size: 12px; padding: 2px 0; }
+  .src b { font-weight: 600; min-width: 64px; }
+  .src span { color: var(--muted); }
+  .src span.bad { color: var(--bad); }
+
+  footer { display: flex; align-items: center; gap: 10px; padding: 0 18px 10px; font-size: 12px; color: var(--muted); }
+  footer .grow { flex: 1; min-width: 0; overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
+  footer .btn { flex: none; }
+  #toast { position: fixed; left: 50%; bottom: 44px; transform: translateX(-50%); max-width: calc(100% - 24px); padding: 7px 14px; z-index: 9;
+           border-radius: 9px; background: #23272f; border: 1px solid #3a404b; box-shadow: 0 6px 20px rgba(0,0,0,.4); }
+  #toast.bad { background: #3a1f22; border-color: rgba(240,104,106,.5); }
+</style>
+</head>
+<body class="loading">
+<header>
+  <h1 data-t="appName"></h1>
+  <select id="county" aria-label="County"></select>
+  <select id="town" aria-label="Town"></select>
+  <input type="text" id="keywords" maxlength="100" autocomplete="off" spellcheck="false" data-ph="keywordsPh" aria-label="Streets">
+  <span class="grow"></span>
+  <select id="lang" aria-label="Language">
+    <option value="auto" data-t="langAuto"></option>
+    <option value="en">English</option>
+    <option value="zh-TW">繁體中文</option>
+  </select>
+</header>
+<main>
+  <div class="card" id="listCard">
+    <h3><span id="listTitle"></span><span class="grow"></span><label class="opt"><input type="checkbox" id="showAll"><span data-t="showAll"></span></label></h3>
+    <div id="list"></div>
+    <div id="empty" hidden></div>
+  </div>
+  <div class="side">
+    <div class="card">
+      <h3 data-t="hWatch"></h3>
+      <label class="opt"><input type="checkbox" id="water"><span data-t="watchWater"></span></label>
+      <label class="opt"><input type="checkbox" id="power"><span data-t="watchPower"></span></label>
+      <label class="opt"><input type="checkbox" id="notifyNew"><span data-t="notifyNew"></span></label>
+      <div class="opt"><span data-t="remind"></span>
+        <select id="remindHour"><option value="0" data-t="off"></option><option value="8">08:00</option><option value="12">12:00</option>
+          <option value="18">18:00</option><option value="20">20:00</option><option value="21">21:00</option></select>
+      </div>
+      <div class="opt"><span data-t="tryNote"></span><button class="btn" id="notifyTest" data-t="tryNotify"></button></div>
+      <label class="opt"><input type="checkbox" id="autostart"><span data-t="autostart"></span></label>
+      <p class="note" data-t="keywordsNote"></p>
+      <p class="note" id="waterNote"></p>
+      <p class="note" data-t="trayNote"></p>
+    </div>
+    <div class="card">
+      <h3 data-t="hSources"></h3>
+      <div class="src"><b data-t="srcWater"></b><span id="stWater"></span></div>
+      <div class="src"><b data-t="srcPower"></b><span id="stPower"></span></div>
+      <p class="note" data-t="sourceNote"></p>
+    </div>
+  </div>
+</main>
+<footer>
+  <button class="btn" id="refresh" data-t="refresh"></button>
+  <span class="grow" id="foot"></span>
+  <button class="btn" id="quit" data-t="quit"></button>
+</footer>
+<div id="toast" hidden></div>
+<script>
+'use strict';
+// ---------- core (pure: no DOM) ----------
+// tests/core.test.js runs this part (from the line above to the "page" line): keep it free of the
+// DOM and of chrome.webview. Don't change the two marker lines.
+const WORDS = {
+  en: {
+    appName: 'Outage Alert', langAuto: 'Same as Windows', keywordsPh: 'Streets or villages (optional)',
+    listMine: 'Coming up in {1}', listAll: 'Coming up in {1} (all)', showAll: 'Whole county',
+    emptyMine: 'No water or power outage announced for {1}.', emptyAll: 'No outage announced in {1}.', emptyOff: 'Pick water, power or both on the right.',
+    k_w: 'Water outage', k_low: 'Low water pressure', k_p: 'Power outage',
+    t_planned: 'planned', t_repair: 'repair', t_now: 'now', t_ended: 'supply back', t_cancelled: 'called off', t_here: 'here',
+    notice: 'Notice', today: 'Today', tomorrow: 'Tomorrow', wd0: 'Sun', wd1: 'Mon', wd2: 'Tue', wd3: 'Wed', wd4: 'Thu', wd5: 'Fri', wd6: 'Sat',
+    hWatch: 'Watch', watchWater: 'Water outages (Taiwan Water)', watchPower: 'Power outages (Taipower, planned)',
+    notifyNew: 'Notify when a notice comes out', remind: 'Remind the day before at', off: 'Don’t remind',
+    tryNote: 'See how notifications look', tryNotify: 'Try', autostart: 'Start with Windows (in the tray)',
+    keywordsNote: 'Streets or villages narrow it down: a notice counts if it names any of them. Leave it empty for the whole town.',
+    taipeiWater: 'Taipei City and parts of New Taipei get water from the Taipei Water Department, whose outages aren’t in this data.',
+    islandWater: 'Kinmen and Matsu have their own waterworks, whose outages aren’t in this data.',
+    trayNote: 'Closing the window keeps the app in the tray, still watching. To quit, use Quit or right-click the tray icon.',
+    hSources: 'Sources', srcWater: 'Water', srcPower: 'Power', stNever: 'not yet', stBusy: 'updating…', stOk: 'updated {1}', stFail: 'failed: {1}', stOffK: 'not watched',
+    sourceNote: 'Water: every 2 hours, the next two weeks. Power: every 3 hours, the planned work of the county’s Taipower offices.',
+    refresh: 'Refresh', quit: 'Quit',
+    foot: 'v{1} · From Taiwan Water’s and Taipower’s public notices; they may change or lag. Unplanned power cuts aren’t announced ahead.',
+    autostartFail: 'Couldn’t change starting with Windows', notifyFail: 'Couldn’t show a notification',
+    e_timeout: 'timed out', e_dns: 'server not found', e_connect: 'can’t connect', e_tls: 'secure connection failed', e_http: 'server answered {1}',
+    e_net: 'network error {1}', e_parse: 'couldn’t read the page', e_badurl: 'bad address',
+  },
+  'zh-TW': {
+    appName: '停水停電通知', langAuto: '跟隨 Windows', keywordsPh: '街道或村里（可不填）',
+    listMine: '{1}即將停水停電', listAll: '{1}即將停水停電（全縣市）', showAll: '全縣市',
+    emptyMine: '{1}目前沒有停水停電公告。', emptyAll: '{1}目前沒有停水停電公告。', emptyOff: '在右邊勾選要注意停水、停電或兩者。',
+    k_w: '停水', k_low: '降壓', k_p: '停電',
+    t_planned: '計畫性', t_repair: '搶修', t_now: '進行中', t_ended: '已恢復供水', t_cancelled: '已取消', t_here: '你的區域',
+    notice: '公告', today: '今天', tomorrow: '明天', wd0: '日', wd1: '一', wd2: '二', wd3: '三', wd4: '四', wd5: '五', wd6: '六',
+    hWatch: '注意', watchWater: '停水（台灣自來水公司）', watchPower: '停電（台電計畫性停電）',
+    notifyNew: '有新公告時通知', remind: '前一天提醒的時間', off: '不提醒',
+    tryNote: '看看通知的樣子', tryNotify: '試發通知', autostart: '登入 Windows 時自動啟動（在系統匣）',
+    keywordsNote: '填街道或村里可以縮小範圍：公告寫到其中任一個就算。不填就是整個鄉鎮市區。',
+    taipeiWater: '臺北市和部分新北市的自來水由臺北自來水事業處供應，它的停水公告不在這份資料裡。',
+    islandWater: '金門縣和連江縣的自來水由縣府的自來水廠供應，停水公告不在這份資料裡。',
+    trayNote: '關閉視窗後程式留在系統匣繼續注意；要結束請按「結束程式」，或在系統匣圖示按右鍵。',
+    hSources: '資料來源', srcWater: '停水', srcPower: '停電', stNever: '還沒更新', stBusy: '更新中…', stOk: '{1} 更新', stFail: '失敗：{1}', stOffK: '未注意',
+    sourceNote: '停水：每 2 小時，未來兩週的公告。停電：每 3 小時，縣市所屬台電區處的計畫性停電。',
+    refresh: '立即更新', quit: '結束程式',
+    foot: 'v{1}・資料取自台水和台電的公開公告，可能變動或延遲；臨時事故停電不會事先公告',
+    autostartFail: '無法變更開機啟動', notifyFail: '無法顯示通知',
+    e_timeout: '連線逾時', e_dns: '找不到伺服器', e_connect: '無法連線', e_tls: '安全連線失敗', e_http: '伺服器回應 {1}',
+    e_net: '網路錯誤 {1}', e_parse: '看不懂取得的資料', e_badurl: '網址不正確',
+  },
+};
+let lang = 'en';
+function setLanguage(l) { lang = Object.prototype.hasOwnProperty.call(WORDS, l) ? l : 'en'; }
+function tr(key, ...args) {
+  const s = WORDS[lang][key] !== undefined ? WORDS[lang][key] : WORDS.en[key];
+  if (s === undefined) return key;
+  return s.replace(/\{(\d)\}/g, (m, i) => (args[i - 1] === undefined ? m : String(args[i - 1])));
+}
+
+// core::kCounties, with English names.
+const COUNTIES = [
+  ['基隆市', 'Keelung City'], ['臺北市', 'Taipei City'], ['新北市', 'New Taipei City'], ['桃園市', 'Taoyuan City'], ['新竹市', 'Hsinchu City'],
+  ['新竹縣', 'Hsinchu County'], ['苗栗縣', 'Miaoli County'], ['臺中市', 'Taichung City'], ['彰化縣', 'Changhua County'], ['南投縣', 'Nantou County'],
+  ['雲林縣', 'Yunlin County'], ['嘉義市', 'Chiayi City'], ['嘉義縣', 'Chiayi County'], ['臺南市', 'Tainan City'], ['高雄市', 'Kaohsiung City'],
+  ['屏東縣', 'Pingtung County'], ['宜蘭縣', 'Yilan County'], ['花蓮縣', 'Hualien County'], ['臺東縣', 'Taitung County'], ['澎湖縣', 'Penghu County'],
+  ['金門縣', 'Kinmen County'], ['連江縣', 'Lienchiang County'],
+];
+function countyName(zh) { const c = COUNTIES.find(x => x[0] === zh); return c ? (lang === 'en' ? c[1] : c[0]) : String(zh || ''); }
+// Each county's towns with Taiwan Water's codes ('' where it doesn't serve), from its GetTown list.
+const TOWNS = {
+  '基隆市': [['中正區', '10017010'], ['七堵區', '10017020'], ['暖暖區', '10017030'], ['仁愛區', '10017040'], ['中山區', '10017050'], ['安樂區', '10017060'], ['信義區', '10017070']],
+  '臺北市': [['中正區', ''], ['大同區', ''], ['中山區', ''], ['松山區', ''], ['大安區', ''], ['萬華區', ''], ['信義區', ''], ['士林區', ''], ['北投區', ''], ['內湖區', ''], ['南港區', ''], ['文山區', '']],
+  '新北市': [['板橋區', '65000010'], ['三重區', '65000020'], ['中和區', '65000030'], ['永和區', '65000040'], ['新莊區', '65000050'], ['新店區', '65000060'], ['樹林區', '65000070'], ['鶯歌區', '65000080'], ['三峽區', '65000090'], ['淡水區', '65000100'], ['汐止區', '65000110'], ['瑞芳區', '65000120'], ['土城區', '65000130'], ['蘆洲區', '65000140'], ['五股區', '65000150'], ['泰山區', '65000160'], ['林口區', '65000170'], ['深坑區', '65000180'], ['石碇區', '65000190'], ['坪林區', '65000200'], ['三芝區', '65000210'], ['石門區', '65000220'], ['八里區', '65000230'], ['平溪區', '65000240'], ['雙溪區', '65000250'], ['貢寮區', '65000260'], ['金山區', '65000270'], ['萬里區', '65000280'], ['烏來區', '65000290']],
+  '桃園市': [['桃園區', '68000010'], ['中壢區', '68000020'], ['大溪區', '68000030'], ['楊梅區', '68000040'], ['蘆竹區', '68000050'], ['大園區', '68000060'], ['龜山區', '68000070'], ['八德區', '68000080'], ['龍潭區', '68000090'], ['平鎮區', '68000100'], ['新屋區', '68000110'], ['觀音區', '68000120'], ['復興區', '68000130']],
+  '新竹市': [['東區', '10018010'], ['北區', '10018020'], ['香山區', '10018030']],
+  '新竹縣': [['竹北市', '10004010'], ['竹東鎮', '10004020'], ['新埔鎮', '10004030'], ['關西鎮', '10004040'], ['湖口鄉', '10004050'], ['新豐鄉', '10004060'], ['芎林鄉', '10004070'], ['橫山鄉', '10004080'], ['北埔鄉', '10004090'], ['寶山鄉', '10004100'], ['峨眉鄉', '10004110'], ['尖石鄉', '10004120'], ['五峰鄉', '10004130']],
+  '苗栗縣': [['苗栗市', '10005010'], ['苑裡鎮', '10005020'], ['通霄鎮', '10005030'], ['竹南鎮', '10005040'], ['頭份市', '10005050'], ['後龍鎮', '10005060'], ['卓蘭鎮', '10005070'], ['大湖鄉', '10005080'], ['公館鄉', '10005090'], ['銅鑼鄉', '10005100'], ['南庄鄉', '10005110'], ['頭屋鄉', '10005120'], ['三義鄉', '10005130'], ['西湖鄉', '10005140'], ['造橋鄉', '10005150'], ['三灣鄉', '10005160'], ['獅潭鄉', '10005170'], ['泰安鄉', '10005180']],
+  '臺中市': [['中區', '66000010'], ['東區', '66000020'], ['南區', '66000030'], ['西區', '66000040'], ['北區', '66000050'], ['西屯區', '66000060'], ['南屯區', '66000070'], ['北屯區', '66000080'], ['豐原區', '66000090'], ['東勢區', '66000100'], ['大甲區', '66000110'], ['清水區', '66000120'], ['沙鹿區', '66000130'], ['梧棲區', '66000140'], ['后里區', '66000150'], ['神岡區', '66000160'], ['潭子區', '66000170'], ['大雅區', '66000180'], ['新社區', '66000190'], ['石岡區', '66000200'], ['外埔區', '66000210'], ['大安區', '66000220'], ['烏日區', '66000230'], ['大肚區', '66000240'], ['龍井區', '66000250'], ['霧峰區', '66000260'], ['太平區', '66000270'], ['大里區', '66000280'], ['和平區', '66000290']],
+  '彰化縣': [['彰化市', '10007010'], ['鹿港鎮', '10007020'], ['和美鎮', '10007030'], ['線西鄉', '10007040'], ['伸港鄉', '10007050'], ['福興鄉', '10007060'], ['秀水鄉', '10007070'], ['花壇鄉', '10007080'], ['芬園鄉', '10007090'], ['員林市', '10007100'], ['溪湖鎮', '10007110'], ['田中鎮', '10007120'], ['大村鄉', '10007130'], ['埔鹽鄉', '10007140'], ['埔心鄉', '10007150'], ['永靖鄉', '10007160'], ['社頭鄉', '10007170'], ['二水鄉', '10007180'], ['北斗鎮', '10007190'], ['二林鎮', '10007200'], ['田尾鄉', '10007210'], ['埤頭鄉', '10007220'], ['芳苑鄉', '10007230'], ['大城鄉', '10007240'], ['竹塘鄉', '10007250'], ['溪州鄉', '10007260']],
+  '南投縣': [['南投市', '10008010'], ['埔里鎮', '10008020'], ['草屯鎮', '10008030'], ['竹山鎮', '10008040'], ['集集鎮', '10008050'], ['名間鄉', '10008060'], ['鹿谷鄉', '10008070'], ['中寮鄉', '10008080'], ['魚池鄉', '10008090'], ['國姓鄉', '10008100'], ['水里鄉', '10008110'], ['信義鄉', '10008120'], ['仁愛鄉', '10008130']],
+  '雲林縣': [['斗六市', '10009010'], ['斗南鎮', '10009020'], ['虎尾鎮', '10009030'], ['西螺鎮', '10009040'], ['土庫鎮', '10009050'], ['北港鎮', '10009060'], ['古坑鄉', '10009070'], ['大埤鄉', '10009080'], ['莿桐鄉', '10009090'], ['林內鄉', '10009100'], ['二崙鄉', '10009110'], ['崙背鄉', '10009120'], ['麥寮鄉', '10009130'], ['東勢鄉', '10009140'], ['褒忠鄉', '10009150'], ['臺西鄉', '10009160'], ['元長鄉', '10009170'], ['四湖鄉', '10009180'], ['口湖鄉', '10009190'], ['水林鄉', '10009200']],
+  '嘉義市': [['東區', '10020010'], ['西區', '10020020']],
+  '嘉義縣': [['太保市', '10010010'], ['朴子市', '10010020'], ['布袋鎮', '10010030'], ['大林鎮', '10010040'], ['民雄鄉', '10010050'], ['溪口鄉', '10010060'], ['新港鄉', '10010070'], ['六腳鄉', '10010080'], ['東石鄉', '10010090'], ['義竹鄉', '10010100'], ['鹿草鄉', '10010110'], ['水上鄉', '10010120'], ['中埔鄉', '10010130'], ['竹崎鄉', '10010140'], ['梅山鄉', '10010150'], ['番路鄉', '10010160'], ['大埔鄉', '10010170'], ['阿里山鄉', '10010180']],
+  '臺南市': [['新營區', '67000010'], ['鹽水區', '67000020'], ['白河區', '67000030'], ['柳營區', '67000040'], ['後壁區', '67000050'], ['東山區', '67000060'], ['麻豆區', '67000070'], ['下營區', '67000080'], ['六甲區', '67000090'], ['官田區', '67000100'], ['大內區', '67000110'], ['佳里區', '67000120'], ['學甲區', '67000130'], ['西港區', '67000140'], ['七股區', '67000150'], ['將軍區', '67000160'], ['北門區', '67000170'], ['新化區', '67000180'], ['善化區', '67000190'], ['新市區', '67000200'], ['安定區', '67000210'], ['山上區', '67000220'], ['玉井區', '67000230'], ['楠西區', '67000240'], ['南化區', '67000250'], ['左鎮區', '67000260'], ['仁德區', '67000270'], ['歸仁區', '67000280'], ['關廟區', '67000290'], ['龍崎區', '67000300'], ['永康區', '67000310'], ['東區', '67000320'], ['南區', '67000330'], ['北區', '67000340'], ['安南區', '67000350'], ['安平區', '67000360'], ['中西區', '67000370']],
+  '高雄市': [['鹽埕區', '64000010'], ['鼓山區', '64000020'], ['左營區', '64000030'], ['楠梓區', '64000040'], ['三民區', '64000050'], ['新興區', '64000060'], ['前金區', '64000070'], ['苓雅區', '64000080'], ['前鎮區', '64000090'], ['旗津區', '64000100'], ['小港區', '64000110'], ['鳳山區', '64000120'], ['林園區', '64000130'], ['大寮區', '64000140'], ['大樹區', '64000150'], ['大社區', '64000160'], ['仁武區', '64000170'], ['鳥松區', '64000180'], ['岡山區', '64000190'], ['橋頭區', '64000200'], ['燕巢區', '64000210'], ['田寮區', '64000220'], ['阿蓮區', '64000230'], ['路竹區', '64000240'], ['湖內區', '64000250'], ['茄萣區', '64000260'], ['永安區', '64000270'], ['彌陀區', '64000280'], ['梓官區', '64000290'], ['旗山區', '64000300'], ['美濃區', '64000310'], ['六龜區', '64000320'], ['甲仙區', '64000330'], ['杉林區', '64000340'], ['內門區', '64000350'], ['茂林區', '64000360'], ['桃源區', '64000370'], ['那瑪夏區', '64000380']],
+  '屏東縣': [['屏東市', '10013010'], ['潮州鎮', '10013020'], ['東港鎮', '10013030'], ['恆春鎮', '10013040'], ['萬丹鄉', '10013050'], ['長治鄉', '10013060'], ['麟洛鄉', '10013070'], ['九如鄉', '10013080'], ['里港鄉', '10013090'], ['鹽埔鄉', '10013100'], ['高樹鄉', '10013110'], ['萬巒鄉', '10013120'], ['內埔鄉', '10013130'], ['竹田鄉', '10013140'], ['新埤鄉', '10013150'], ['枋寮鄉', '10013160'], ['新園鄉', '10013170'], ['崁頂鄉', '10013180'], ['林邊鄉', '10013190'], ['南州鄉', '10013200'], ['佳冬鄉', '10013210'], ['琉球鄉', '10013220'], ['車城鄉', '10013230'], ['滿州鄉', '10013240'], ['枋山鄉', '10013250'], ['三地門鄉', '10013260'], ['霧臺鄉', '10013270'], ['瑪家鄉', '10013280'], ['泰武鄉', '10013290'], ['來義鄉', '10013300'], ['春日鄉', '10013310'], ['獅子鄉', '10013320'], ['牡丹鄉', '10013330']],
+  '宜蘭縣': [['宜蘭市', '10002010'], ['羅東鎮', '10002020'], ['蘇澳鎮', '10002030'], ['頭城鎮', '10002040'], ['礁溪鄉', '10002050'], ['壯圍鄉', '10002060'], ['員山鄉', '10002070'], ['冬山鄉', '10002080'], ['五結鄉', '10002090'], ['三星鄉', '10002100'], ['大同鄉', '10002110'], ['南澳鄉', '10002120']],
+  '花蓮縣': [['花蓮市', '10015010'], ['鳳林鎮', '10015020'], ['玉里鎮', '10015030'], ['新城鄉', '10015040'], ['吉安鄉', '10015050'], ['壽豐鄉', '10015060'], ['光復鄉', '10015070'], ['豐濱鄉', '10015080'], ['瑞穗鄉', '10015090'], ['富里鄉', '10015100'], ['秀林鄉', '10015110'], ['萬榮鄉', '10015120'], ['卓溪鄉', '10015130']],
+  '臺東縣': [['臺東市', '10014010'], ['成功鎮', '10014020'], ['關山鎮', '10014030'], ['卑南鄉', '10014040'], ['鹿野鄉', '10014050'], ['池上鄉', '10014060'], ['東河鄉', '10014070'], ['長濱鄉', '10014080'], ['太麻里鄉', '10014090'], ['大武鄉', '10014100'], ['綠島鄉', '10014110'], ['海端鄉', '10014120'], ['延平鄉', '10014130'], ['金峰鄉', '10014140'], ['達仁鄉', '10014150'], ['蘭嶼鄉', '10014160']],
+  '澎湖縣': [['馬公市', '10016010'], ['湖西鄉', '10016020'], ['白沙鄉', '10016030'], ['西嶼鄉', '10016040'], ['望安鄉', '10016050'], ['七美鄉', '10016060']],
+  '金門縣': [['金城鎮', ''], ['金湖鎮', ''], ['金沙鎮', ''], ['金寧鄉', ''], ['烈嶼鄉', ''], ['烏坵鄉', '']],
+  '連江縣': [['南竿鄉', ''], ['北竿鄉', ''], ['莒光鄉', ''], ['東引鄉', '']],
+};
+function townsOf(county) { return TOWNS[county] || []; }
+function townCode(county, town) { const t = townsOf(county).find(x => x[0] === town); return t ? t[1] : ''; }
+// Taiwan Water's code of a county: the first 5 digits of its towns' codes ('' where it doesn't serve).
+function countyCode(county) { const t = townsOf(county).find(x => x[1]); return t ? t[1].slice(0, 5) : ''; }
+// Where Taiwan Water doesn't (fully) serve, the note's word key; '' elsewhere.
+function waterNoteKey(county) { return county === '臺北市' || county === '新北市' ? 'taipeiWater' : !countyCode(county) ? 'islandWater' : ''; }
+function placeText(county, town) { return lang === 'en' ? town + ', ' + countyName(county) : county + town; }
+
+const DAY = 86400000, TAIWAN = 8 * 3600000;
+function pad2(n) { return String(n).padStart(2, '0'); }
+function taiwanDay(ms) { return Math.floor((ms + TAIWAN) / DAY); }
+function taiwanClock(ms) { const t = new Date(ms + TAIWAN); return pad2(t.getUTCHours()) + ':' + pad2(t.getUTCMinutes()); }
+function taiwanDate(ms) { const t = new Date(ms + TAIWAN); return (t.getUTCMonth() + 1) + '/' + t.getUTCDate(); }
+// A day's heading: "Today", "Tomorrow" or "12/21 (Mon)".
+function dayLabel(ms, now) {
+  const d = taiwanDay(ms) - taiwanDay(now);
+  const wd = tr('wd' + new Date(taiwanDay(ms) * DAY).getUTCDay());
+  const date = taiwanDate(ms) + (lang === 'en' ? ' (' + wd + ')' : '（' + wd + '）');
+  return d === 0 ? tr('today') + ' ' + date : d === 1 ? tr('tomorrow') + ' ' + date : date;
+}
+// "08:00–18:00", "22:00–05:00 (next day)" as the clock reads.
+function spanText(o) { return taiwanClock(o.start) + '–' + (taiwanDay(o.end) - taiwanDay(o.start) > 1 ? taiwanDate(o.end) + ' ' : '') + taiwanClock(o.end); }
+// The kind's word key: k_w, k_low or k_p.
+function kindKey(o) { return o.kind === 'p' ? 'k_p' : o.low ? 'k_low' : 'k_w'; }
+// The tags of a notice ([key, class]), as of `now`.
+function tagsOf(o, now) {
+  const t = [];
+  if (o.cancelled) t.push(['t_cancelled', '']);
+  else if (o.ended) t.push(['t_ended', '']);
+  else if (o.start <= now && now < o.end) t.push(['t_now', 'now']);
+  if (o.kind === 'w') t.push([o.planned ? 't_planned' : 't_repair', '']);
+  return t;
+}
+// Whether a notice is in the county: water by its towns' codes, power is fetched for the county.
+function inCounty(o, county) {
+  if (o.kind === 'p') return true;
+  const cc = countyCode(county);
+  return !!cc && (o.towns || []).some(c => String(c).startsWith(cc));
+}
+// The notices shown: not over, of the kinds watched, here (o.match, from main.cpp) or, with
+// `all`, anywhere in the county; by start.
+function visible(list, s, now) {
+  return (list || []).filter(o => o.end > now && (o.kind === 'p' ? s.power : s.water) && (o.match || (s.showAll && inCounty(o, s.county))))
+    .sort((a, b) => a.start - b.start || (a.id < b.id ? -1 : 1));
+}
+// main.cpp's error codes ("timeout", "http:404", "net:12002") as words.
+function errorText(code) {
+  const [k, arg] = String(code || '').split(':');
+  return WORDS.en['e_' + k] !== undefined ? tr('e_' + k, arg) : tr('e_net', code);
+}
+function sourceStatus(st, on, clock) {
+  if (!on) return tr('stOffK');
+  if (!st) return tr('stNever');
+  if (st.busy) return tr('stBusy');
+  if (st.error) return tr('stFail', errorText(st.error));
+  return st.lastEnd ? tr('stOk', clock(st.lastEnd)) : tr('stNever');
+}
+
+// ---------- page ----------
+const $ = id => document.getElementById(id);
+const host = window.chrome && window.chrome.webview;
+let B = null;                                            // the boot message
+let O = { list: [], water: null, power: null };          // the notices and the sources' states
+let toastTimer = 0;
+
+function send(m) {
+  if (host) host.postMessage(m);
+  else if (m === 'ready') setTimeout(() => {  // opened as a file: an empty demo
+    receive({ t: 'boot', ui: /^zh/i.test(navigator.language) ? 'zh-TW' : 'en', version: '0.0.0', autostart: false, test: false,
+              settings: { lang: 'auto', county: '臺北市', town: '中正區', townCode: '', keywords: '', water: true, power: true, notifyNew: true, remindHour: 20, showAll: false } });
+  }, 0);
+}
+function toast(text, bad) {
+  const t = $('toast');
+  t.textContent = text;
+  t.classList.toggle('bad', !!bad);
+  t.hidden = false;
+  clearTimeout(toastTimer);
+  toastTimer = setTimeout(() => { t.hidden = true; }, 2600);
+}
+function el(tag, cls, text) { const e = document.createElement(tag); if (cls) e.className = cls; if (text !== undefined) e.textContent = text; return e; }
+function localClock(ms) { const d = new Date(ms); return pad2(d.getHours()) + ':' + pad2(d.getMinutes()); }
+
+function renderPlace() {
+  const s = B.settings;
+  $('county').replaceChildren(...COUNTIES.map(c => { const o = el('option', '', countyName(c[0])); o.value = c[0]; return o; }));
+  $('county').value = s.county;
+  $('town').replaceChildren(...townsOf(s.county).map(t => { const o = el('option', '', t[0]); o.value = t[0]; return o; }));
+  $('town').value = s.town;
+  if (document.activeElement !== $('keywords')) $('keywords').value = s.keywords;
+  const wn = waterNoteKey(s.county);
+  $('waterNote').hidden = !wn;
+  $('waterNote').textContent = wn ? tr(wn) : '';
+}
+function renderList() {
+  const s = B.settings, now = Date.now(), place = placeText(s.county, s.town);
+  $('listTitle').textContent = s.showAll ? tr('listAll', countyName(s.county)) : tr('listMine', place);
+  const box = $('list');
+  box.replaceChildren();
+  const list = visible(O.list, s, now);
+  let day = -1;
+  for (const o of list) {
+    const d = taiwanDay(o.start);
+    if (d !== day) { box.append(el('div', 'day', dayLabel(o.start, now))); day = d; }
+    const item = el('div', 'item ' + o.kind + (o.ended || o.cancelled ? ' off' : '') + (o.match ? '' : ' other'));
+    const body = el('div', 'body'), top = el('div', 'top');
+    top.append(el('span', 'when', spanText(o)), el('span', '', tr(kindKey(o))));
+    for (const [k, c] of tagsOf(o, now)) top.append(el('span', 'tag ' + c, tr(k)));
+    if (s.showAll && o.match) top.append(el('span', 'tag here', tr('t_here')));
+    const area = el('div', 'area', o.area);
+    area.title = o.area;
+    area.onclick = () => area.classList.toggle('open');
+    body.append(top, area);
+    if (o.reason) body.append(el('div', 'why', o.reason));
+    const link = el('button', 'btn link', tr('notice'));
+    link.onclick = () => send('open:' + o.link);
+    link.hidden = !o.link;
+    item.append(el('div', 'ico', o.kind === 'p' ? '⚡' : '💧'), body, link);
+    box.append(item);
+  }
+  $('empty').hidden = list.length > 0;
+  $('empty').textContent = !s.water && !s.power ? tr('emptyOff') : s.showAll ? tr('emptyAll', countyName(s.county)) : tr('emptyMine', place);
+}
+function renderSettings() {
+  const s = B.settings;
+  for (const k of ['water', 'power', 'notifyNew', 'showAll']) $(k).checked = !!s[k];
+  $('remindHour').value = String(s.remindHour);
+  $('autostart').checked = !!B.autostart;
+}
+function renderStatus() {
+  const s = B.settings;
+  const w = sourceStatus(O.water, s.water, localClock), p = sourceStatus(O.power, s.power, localClock);
+  $('stWater').textContent = w;
+  $('stWater').classList.toggle('bad', !!(O.water && O.water.error && s.water));
+  $('stPower').textContent = p;
+  $('stPower').classList.toggle('bad', !!(O.power && O.power.error && s.power));
+  $('refresh').disabled = !s.water && !s.power;
+  $('foot').textContent = tr('foot', B.version);
+  $('foot').title = $('foot').textContent;
+}
+function applyLanguage() {
+  document.documentElement.lang = lang;
+  document.title = tr('appName');
+  document.querySelectorAll('[data-t]').forEach(e => { e.textContent = tr(e.dataset.t); });
+  document.querySelectorAll('[data-ph]').forEach(e => { e.placeholder = tr(e.dataset.ph); });
+}
+function renderAll() { if (!B) return; renderPlace(); renderList(); renderSettings(); renderStatus(); }
+
+function sendPlace(county, town) {
+  B.settings.county = county;
+  B.settings.town = town;
+  B.settings.townCode = townCode(county, town);
+  send('place:' + county + '|' + town + '|' + B.settings.townCode);
+  renderAll();
+}
+let keyTimer = 0;
+$('keywords').addEventListener('input', () => {
+  clearTimeout(keyTimer);
+  keyTimer = setTimeout(() => { B.settings.keywords = $('keywords').value.trim(); send('keywords:' + B.settings.keywords); }, 600);
+});
+$('county').onchange = () => { const t = townsOf($('county').value)[0]; sendPlace($('county').value, t ? t[0] : ''); };
+$('town').onchange = () => sendPlace(B.settings.county, $('town').value);
+for (const k of ['water', 'power', 'notifyNew', 'showAll'])
+  $(k).onchange = () => { B.settings[k] = $(k).checked; send(k + ':' + ($(k).checked ? 1 : 0)); renderAll(); };
+$('remindHour').onchange = () => { B.settings.remindHour = +$('remindHour').value; send('remindHour:' + $('remindHour').value); };
+
+function receive(m) {
+  if (m.t === 'boot') {
+    const first = !B;
+    B = m;
+    setLanguage(m.ui);
+    $('lang').value = m.settings.lang;
+    applyLanguage();
+    renderAll();
+    if (first) document.body.classList.remove('loading');
+  } else if (m.t === 'outages') {
+    O = { list: Array.isArray(m.list) ? m.list : [], water: m.water || null, power: m.power || null };
+    if (B) { renderList(); renderStatus(); }
+  } else if (m.t === 'toast') {
+    toast(tr(m.key, m.arg), true);
+  }
+}
+
+$('lang').onchange = () => send('lang:' + $('lang').value);
+$('autostart').onchange = () => send('autostart:' + ($('autostart').checked ? 1 : 0));
+$('notifyTest').onclick = () => send('notifyTest');
+$('refresh').onclick = () => send('refresh');
+$('quit').onclick = () => send('quit');
+document.addEventListener('keydown', e => { if (e.key === 'F5' || (e.ctrlKey && /^[rpfgu]$/i.test(e.key))) e.preventDefault(); });
+document.addEventListener('dragover', e => e.preventDefault());
+document.addEventListener('drop', e => e.preventDefault());
+setInterval(() => { if (B) { renderList(); renderStatus(); } }, 60000);
+if (host) host.addEventListener('message', e => receive(e.data));
+send('ready');
+</script>
+</body>
+</html>

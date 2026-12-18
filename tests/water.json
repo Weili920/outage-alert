@@ -1,0 +1,454 @@
+[
+ {
+  "id": 183006,
+  "no": "202612180036",
+  "version": 2,
+  "isLatest": true,
+  "type": 1,
+  "disaster": 0,
+  "isSchedule": false,
+  "startDate": "2026-12-17T16:00:00.000+0000",
+  "endDate": "2026-12-17T16:00:00.000+0000",
+  "startTime": "10:30",
+  "endTime": "12:30",
+  "drawSetting": {
+   "waterOff": {
+    "towns": [],
+    "county": [],
+    "villages": []
+   },
+   "pressureDown": {
+    "towns": [],
+    "county": [],
+    "villages": []
+   }
+  },
+  "waterOffRegion": "桃園市/桃園區/五福四街、南平路、南通路、天祥七街、經國路、莊敬路一段 沿線含巷弄",
+  "waterOffReason": "因  桃園區經國路280號 100mmPVCP 一般漏水搶修",
+  "waterOffArea": {
+   "type": "MultiPolygon",
+   "coordinates": [
+    [
+     [
+      [
+       13503216.68257653,
+       2878926.167425547
+      ],
+      [
+       13503491.378187489,
+       2878245.4000781476
+      ],
+      [
+       13503825.790186236,
+       2878368.814078664
+      ]
+     ]
+    ]
+   ]
+  },
+  "waterOffNumber": 1097,
+  "waterOffNumber2": 65,
+  "pressureDownRegion": "",
+  "pressureDownReason": "",
+  "pressureDownArea": null,
+  "pressureDownNumber": 0,
+  "pressureDownNumber2": 0,
+  "district": 2,
+  "division": 81,
+  "createdBy": 0,
+  "createdTime": "2026-12-18T02:22:19.381+0000",
+  "lastUpdatedBy": 0,
+  "lastUpdatedTime": "2026-12-18T02:47:10.762+0000",
+  "contact": "1910",
+  "note": "(一)本公司於實際執行時，將儘量縮小停水範圍及時間，造成您的不便，敬請見諒。\n(二)停水時間，請慎防火源，並請關閉抽水機",
+  "supplyStations": [],
+  "affectedCounties": [
+   "68000"
+  ],
+  "affectedTowns": [
+   "68000010"
+  ],
+  "affectedVillages": [
+   "68000010061"
+  ],
+  "flowType": 0,
+  "flowStatus": 0,
+  "actualEndTime": "2026-12-18T02:47:10.762+0000",
+  "removeTime": null,
+  "status": 3,
+  "keywords": [],
+  "waterofftaiwan": null,
+  "waterofftaiwandataTime": "-1",
+  "isBrokenpipeRepaired": 3,
+  "removeReason": null,
+  "isMuticase": false,
+  "send": false,
+  "disasterStatus": 0,
+  "muticase": false,
+  "latest": true
+ },
+ {
+  "id": 183007,
+  "no": "202612180037",
+  "version": 1,
+  "isLatest": true,
+  "type": 1,
+  "disaster": 0,
+  "isSchedule": false,
+  "startDate": "2026-12-17T16:00:00.000+0000",
+  "endDate": "2026-12-17T16:00:00.000+0000",
+  "startTime": "10:35",
+  "endTime": "15:30",
+  "drawSetting": {
+   "waterOff": {
+    "towns": [],
+    "county": [],
+    "villages": []
+   },
+   "pressureDown": {
+    "towns": [],
+    "county": [],
+    "villages": []
+   }
+  },
+  "waterOffRegion": "楊梅區仁美里、光華里、四維里、埔心里、永平里、金龍里及周邊巷弄",
+  "waterOffReason": "楊梅區文化街103號 路面滲水施工",
+  "waterOffArea": {
+   "type": "MultiPolygon",
+   "coordinates": [
+    [
+     [
+      [
+       13490146.648087379,
+       2865832.686250822
+      ],
+      [
+       13490108.411640814,
+       2865900.1624251897
+      ],
+      [
+       13489849.752905583,
+       2865524.5449974416
+      ]
+     ]
+    ]
+   ]
+  },
+  "waterOffNumber": 3626,
+  "waterOffNumber2": 1348,
+  "pressureDownRegion": null,
+  "pressureDownReason": "",
+  "pressureDownArea": null,
+  "pressureDownNumber": 0,
+  "pressureDownNumber2": 0,
+  "district": 2,
+  "division": 83,
+  "createdBy": 0,
+  "createdTime": "2026-12-18T02:35:22.852+0000",
+  "lastUpdatedBy": 0,
+  "lastUpdatedTime": "2026-12-18T02:35:22.852+0000",
+  "contact": "1910",
+  "note": "(一)本公司於實際執行時，將儘量縮小停水範圍及時間，造成您的不便，敬請見諒。\n(二)停水時間，請慎防火源，並請關閉抽水機",
+  "supplyStations": [],
+  "affectedCounties": [
+   "68000"
+  ],
+  "affectedTowns": [
+   "68000040"
+  ],
+  "affectedVillages": [
+   "68000040012",
+   "68000040011",
+   "68000040014",
+   "68000040035",
+   "68000040018",
+   "68000040019"
+  ],
+  "flowType": 0,
+  "flowStatus": 0,
+  "actualEndTime": null,
+  "removeTime": null,
+  "status": 2,
+  "keywords": [],
+  "waterofftaiwan": null,
+  "waterofftaiwandataTime": "-1",
+  "isBrokenpipeRepaired": 6,
+  "removeReason": null,
+  "isMuticase": false,
+  "send": true,
+  "disasterStatus": 0,
+  "muticase": false,
+  "latest": true
+ },
+ {
+  "id": 182952,
+  "no": "202612170061",
+  "version": 1,
+  "isLatest": true,
+  "type": 2,
+  "disaster": 0,
+  "isSchedule": false,
+  "startDate": "2026-12-20T16:00:00.000+0000",
+  "endDate": "2026-12-20T16:00:00.000+0000",
+  "startTime": "08:00",
+  "endTime": "18:00",
+  "drawSetting": {
+   "waterOff": {
+    "towns": [],
+    "county": [],
+    "villages": []
+   },
+   "pressureDown": {
+    "towns": [],
+    "county": [],
+    "villages": []
+   }
+  },
+  "waterOffRegion": "雲林縣/土庫鎮/新生街。",
+  "waterOffReason": "因土庫鎮台糖畜殖場供水管線工程辦理新舊管連接作業。",
+  "waterOffArea": {
+   "type": "MultiPolygon",
+   "coordinates": [
+    [
+     [
+      [
+       13398149.100969335,
+       2718095.1274057096
+      ],
+      [
+       13398164.77653178,
+       2718096.6949619544
+      ],
+      [
+       13398168.658099618,
+       2718105.951008348
+      ]
+     ]
+    ]
+   ]
+  },
+  "waterOffNumber": 82,
+  "waterOffNumber2": 82,
+  "pressureDownRegion": null,
+  "pressureDownReason": "",
+  "pressureDownArea": null,
+  "pressureDownNumber": 0,
+  "pressureDownNumber2": 0,
+  "district": 5,
+  "division": 59,
+  "createdBy": 0,
+  "createdTime": "2026-12-17T07:38:30.180+0000",
+  "lastUpdatedBy": 0,
+  "lastUpdatedTime": "2026-12-18T03:03:09.930+0000",
+  "contact": "05-6322047",
+  "note": "(一)本公司於實際執行時，將儘量縮小停水範圍及時間，造成您的不便，敬請見諒。\n(二)停水時間，請慎防火源，並請關閉抽水機",
+  "supplyStations": [],
+  "affectedCounties": [
+   "10009"
+  ],
+  "affectedTowns": [
+   "10009050"
+  ],
+  "affectedVillages": [
+   "10009050011"
+  ],
+  "flowType": 1,
+  "flowStatus": 2,
+  "actualEndTime": null,
+  "removeTime": null,
+  "status": 0,
+  "keywords": [],
+  "waterofftaiwan": null,
+  "waterofftaiwandataTime": "-1",
+  "isBrokenpipeRepaired": 2,
+  "removeReason": null,
+  "isMuticase": false,
+  "send": true,
+  "disasterStatus": 0,
+  "muticase": false,
+  "latest": true
+ },
+ {
+  "id": 182786,
+  "no": "202612150071",
+  "version": 1,
+  "isLatest": true,
+  "type": 2,
+  "disaster": 0,
+  "isSchedule": false,
+  "startDate": "2026-12-17T16:00:00.000+0000",
+  "endDate": "2026-12-17T16:00:00.000+0000",
+  "startTime": "00:00",
+  "endTime": "05:00",
+  "drawSetting": {
+   "waterOff": {
+    "towns": [],
+    "county": [],
+    "villages": []
+   },
+   "pressureDown": {
+    "towns": [],
+    "county": [],
+    "villages": []
+   }
+  },
+  "waterOffRegion": null,
+  "waterOffReason": "",
+  "waterOffArea": null,
+  "waterOffNumber": 0,
+  "waterOffNumber2": 0,
+  "pressureDownRegion": "嘉義縣/太保市/東勢里。朴子市/双溪里、溪口里。六腳鄉/塗師村、工廠村、灣南村、蒜南村、蒜東村、蒜頭村、雙涵村。共10個村里。",
+  "pressureDownReason": "辦理115年朴子所分區管網維護及漏水調查作業，進行蒜頭小區閥栓檢測作業",
+  "pressureDownArea": {
+   "type": "MultiPolygon",
+   "coordinates": [
+    [
+     [
+      [
+       13390058.987980705,
+       2692359.60109756
+      ],
+      [
+       13390626.533003198,
+       2692367.244756651
+      ],
+      [
+       13390595.958162725,
+       2693139.25875691
+      ]
+     ]
+    ]
+   ]
+  },
+  "pressureDownNumber": 1552,
+  "pressureDownNumber2": 1552,
+  "district": 5,
+  "division": 52,
+  "createdBy": 0,
+  "createdTime": "2026-12-15T08:37:31.237+0000",
+  "lastUpdatedBy": 0,
+  "lastUpdatedTime": "2026-12-15T08:51:10.863+0000",
+  "contact": "(05)3700625",
+  "note": "(一)本公司於實際執行時，將儘量縮小停水範圍及時間，造成您的不便，敬請見諒。\n(二)停水時間，請慎防火源，並請關閉抽水機",
+  "supplyStations": [],
+  "affectedCounties": [
+   "10010"
+  ],
+  "affectedTowns": [
+   "10010080"
+  ],
+  "affectedVillages": [
+   "10010080001",
+   "10010080004",
+   "10010080007",
+   "10010080002",
+   "10010080003"
+  ],
+  "flowType": 1,
+  "flowStatus": 2,
+  "actualEndTime": null,
+  "removeTime": null,
+  "status": 3,
+  "keywords": [],
+  "waterofftaiwan": null,
+  "waterofftaiwandataTime": "-1",
+  "isBrokenpipeRepaired": 6,
+  "removeReason": null,
+  "isMuticase": false,
+  "send": true,
+  "disasterStatus": 0,
+  "muticase": false,
+  "latest": true
+ },
+ {
+  "id": 183010,
+  "no": "202612180040",
+  "version": 1,
+  "isLatest": true,
+  "type": 2,
+  "disaster": 0,
+  "isSchedule": false,
+  "startDate": "2026-12-18T16:00:00.000+0000",
+  "endDate": "2026-12-18T16:00:00.000+0000",
+  "startTime": "08:00",
+  "endTime": "18:00",
+  "drawSetting": {
+   "waterOff": {
+    "towns": [],
+    "county": [],
+    "villages": []
+   },
+   "pressureDown": {
+    "towns": [],
+    "county": [],
+    "villages": []
+   }
+  },
+  "waterOffRegion": "虎尾鎮堀頭里",
+  "waterOffReason": "配合經濟部水利署第五河川分署「安慶圳大排虎尾糖廠段排水路治理工程」自來水管線改接施工， 預定於115年12月19日（六）08:00~18:00之間\"停水”， 提早完成提早送水。 影誉範圈：虎尾鎮堀頭里。 若下雨工程順延，造成不便敬請見諒。 停水期間請關開抽水馬達，並請慎防火警安全。",
+  "waterOffArea": {
+   "type": "MultiPolygon",
+   "coordinates": [
+    [
+     [
+      [
+       13408755.48509926,
+       2718208.663265106
+      ],
+      [
+       13408727.716960078,
+       2718202.691622271
+      ],
+      [
+       13408698.75449233,
+       2718285.3988755327
+      ]
+     ]
+    ]
+   ]
+  },
+  "waterOffNumber": 404,
+  "waterOffNumber2": 404,
+  "pressureDownRegion": null,
+  "pressureDownReason": "",
+  "pressureDownArea": null,
+  "pressureDownNumber": 0,
+  "pressureDownNumber2": 0,
+  "district": 5,
+  "division": 59,
+  "createdBy": 0,
+  "createdTime": "2026-12-18T02:52:35.411+0000",
+  "lastUpdatedBy": 0,
+  "lastUpdatedTime": "2026-12-18T03:03:26.263+0000",
+  "contact": "05-6322047",
+  "note": "(一)本公司於實際執行時，將儘量縮小停水範圍及時間，造成您的不便，敬請見諒。\n(二)停水時間，請慎防火源，並請關閉抽水機",
+  "supplyStations": [],
+  "affectedCounties": [
+   "10009"
+  ],
+  "affectedTowns": [
+   "10009030"
+  ],
+  "affectedVillages": [
+   "10009030008",
+   "10009030019",
+   "10009030026",
+   "10009030018"
+  ],
+  "flowType": 1,
+  "flowStatus": 2,
+  "actualEndTime": null,
+  "removeTime": null,
+  "status": 0,
+  "keywords": [],
+  "waterofftaiwan": null,
+  "waterofftaiwandataTime": "-1",
+  "isBrokenpipeRepaired": 3,
+  "removeReason": null,
+  "isMuticase": false,
+  "send": true,
+  "disasterStatus": 0,
+  "muticase": false,
+  "latest": true
+ }
+]
